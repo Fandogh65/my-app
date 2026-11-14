@@ -19,7 +19,7 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Extract, Patch Gradle, and Build
+    - name: Extract, Fix Resources, and Build
       run: |
         if [ -f "source.zip" ]; then
           unzip source.zip -d build_temp
@@ -35,24 +35,33 @@ jobs:
         
         cd "$PROJECT_DIR"
         echo "Project found in: $PROJECT_DIR"
-        
-        # --- ۱. اضافه کردن تنظیمات AndroidX به gradle.properties ---
-        if [ ! -f "gradle.properties" ]; then
-          touch gradle.properties
-        fi
+
+        # ۱. ساخت پوشه‌های mipmap در صورت نبود
+        mkdir -p app/src/main/res/mipmap-mdpi
+        mkdir -p app/src/main/res/mipmap-hdpi
+        mkdir -p app/src/main/res/mipmap-xhdpi
+        mkdir -p app/src/main/res/mipmap-xxhdpi
+        mkdir -p app/src/main/res/mipmap-xxxhdpi
+
+        # ۲. ساخت یک عکس ساده (1x1 پیکسل) برای آیکون که AAPT ارور نده
+        echo "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" | base64 -d > app/src/main/res/mipmap-mdpi/ic_launcher.png
+        cp app/src/main/res/mipmap-mdpi/ic_launcher.png app/src/main/res/mipmap-hdpi/ic_launcher.png
+        cp app/src/main/res/mipmap-mdpi/ic_launcher.png app/src/main/res/mipmap-xhdpi/ic_launcher.png
+        cp app/src/main/res/mipmap-mdpi/ic_launcher.png app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+        cp app/src/main/res/mipmap-mdpi/ic_launcher.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+
+        # ۳. تنظیمات AndroidX و کتابخانه‌ها (همون‌هایی که قبلاً حل کردیم)
+        if [ ! -f "gradle.properties" ]; then touch gradle.properties; fi
         if ! grep -q "android.useAndroidX" gradle.properties; then
           echo "android.useAndroidX=true" >> gradle.properties
           echo "android.enableJetifier=true" >> gradle.properties
         fi
 
-        # --- ۲. اضافه کردن خودکار کتابخانه‌های OkHttp ---
         BUILD_FILE=""
         if [ -f "app/build.gradle.kts" ]; then BUILD_FILE="app/build.gradle.kts"; 
-        elif [ -f "app/build.gradle" ]; then BUILD_FILE="app/build.gradle"; 
-        fi
+        elif [ -f "app/build.gradle" ]; then BUILD_FILE="app/build.gradle"; fi
 
         if [ -n "$BUILD_FILE" ]; then
-          echo "Patching $BUILD_FILE with network libraries..."
           if ! grep -q "okhttp" "$BUILD_FILE"; then
              if [[ "$BUILD_FILE" == *".kts" ]]; then
                  sed -i '/^dependencies {/a \    implementation("com.squareup.okhttp3:okhttp:4.12.0")\n    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")' "$BUILD_FILE"
@@ -62,11 +71,8 @@ jobs:
           fi
         fi
 
-        if [ ! -f "gradlew" ]; then
-          echo "gradlew not found. Installing gradle..."
-          gradle wrapper
-        fi
-        
+        # ۴. بیلد گرفتن
+        if [ ! -f "gradlew" ]; then gradle wrapper; fi
         chmod +x gradlew
         
         sed -i 's/signingConfig signingConfigs.release//g' app/build.gradle || true

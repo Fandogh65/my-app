@@ -1,4 +1,4 @@
-name: Ultimate Safe Build
+name: Build Release APK
 
 on:
   push:
@@ -19,71 +19,34 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Smart Extract, Fix, and Build
+    - name: Extract and Build
       run: |
         if [ -f "source.zip" ]; then
-          unzip -q source.zip -d build_temp
+          unzip source.zip -d build_temp
           cd build_temp
         fi
         
         PROJECT_DIR=$(find . -name "settings.gradle*" -type f | head -n 1 | xargs dirname)
-        if [ -z "$PROJECT_DIR" ]; then exit 1; fi
+        
+        if [ -z "$PROJECT_DIR" ]; then
+          echo "Error: Could not find project root!"
+          exit 1
+        fi
+        
         cd "$PROJECT_DIR"
-
-        # ۱. رفع AndroidX
-        if [ ! -f "gradle.properties" ]; then touch gradle.properties; fi
-        if ! grep -q "android.useAndroidX" gradle.properties; then
-          echo "android.useAndroidX=true" >> gradle.properties
-          echo "android.enableJetifier=true" >> gradle.properties
+        echo "Project found in: $PROJECT_DIR"
+        
+        if [ ! -f "gradlew" ]; then
+          echo "gradlew not found. Installing gradle..."
+          gradle wrapper
         fi
-
-        # ۲. نصب گریدل
-        if [ ! -f "gradlew" ]; then gradle wrapper; fi
+        
         chmod +x gradlew
-
-        # ۳. کتابخانه‌ها
-        BUILD_FILE=""
-        if [ -f "app/build.gradle.kts" ]; then BUILD_FILE="app/build.gradle.kts"; 
-        elif [ -f "app/build.gradle" ]; then BUILD_FILE="app/build.gradle"; fi
-        if [ -n "$BUILD_FILE" ] && ! grep -q "okhttp" "$BUILD_FILE"; then
-           if [[ "$BUILD_FILE" == *".kts" ]]; then
-               sed -i '/^dependencies {/a \    implementation("com.squareup.okhttp3:okhttp:4.12.0")\n    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")' "$BUILD_FILE"
-           else
-               sed -i '/^dependencies {/a \    implementation "com.squareup.okhttp3:okhttp:4.12.0"\n    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3"' "$BUILD_FILE"
-           fi
-        fi
-
-        # ۴. آیکون‌ها
-        for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-          mkdir -p "app/src/main/res/$dir"
-          echo "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" | base64 -d > "app/src/main/res/$dir/ic_launcher.png"
-          echo "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" | base64 -d > "app/src/main/res/$dir/ic_launcher_round.png"
-        done
-
-        # ۵. امنیت شبکه
-        mkdir -p app/src/main/res/xml
-        if [ ! -f "app/src/main/res/xml/network_security_config.xml" ]; then
-          cat > app/src/main/res/xml/network_security_config.xml <<EOF
-        <?xml version="1.0" encoding="utf-8"?>
-        <network-security-config>
-            <domain-config cleartextTrafficPermitted="true">
-                <domain includeSubdomains="true">workers.dev</domain>
-                <domain includeSubdomains="true">googleapis.com</domain>
-            </domain-config>
-        </network-security-config>
-        EOF
-        fi
-
-        # ۶. اصلاح فایل ApiService (پاک کردن خطوط ۱۴ تا ۱۷ برای رفع تایپوی گوگل)
-        echo "🛠️ [Fix 6]: Deep cleaning ApiService.kt to remove broken syntax..."
-        API_FILE=$(find . -name "ApiService.kt" | head -n 1)
-        if [ -n "$API_FILE" ]; then
-          # پاک کردن 4 خط اولی که احتمالا کدهای خراب گوگل هستن
-          sed -i '14,17d' "$API_FILE"
-        fi
-
-        # ۷. بیلد
-        echo "🚀 Starting Build..."
+        
+        # این خط جادوییه: بهش میگیم بیخیال کلید گوگل بشه و بدون امضا بیلد کنه
+        sed -i 's/signingConfig signingConfigs.release//g' app/build.gradle || true
+        sed -i 's/signingConfig = signingConfigs.getByName("release")//g' app/build.gradle.kts || true
+        
         ./gradlew assembleRelease
 
     - name: Find and Upload APK

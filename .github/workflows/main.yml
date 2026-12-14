@@ -21,8 +21,8 @@ jobs:
 
     - name: Extract and Build
       run: |
-        if [ -f "source.zip" ]; then
-          unzip source.zip -d build_temp
+        if [ -f "flame-study.zip" ]; then
+          unzip flame-study.zip -d build_temp
           cd build_temp
         fi
         

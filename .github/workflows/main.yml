@@ -59,14 +59,20 @@ jobs:
         # اضافه کردن کتابخانه compose.animation به build.gradle (Groovy)
         if [ -f "app/build.gradle" ]; then
           if ! grep -q "androidx.compose.animation:animation" app/build.gradle; then
-            sed -i '/dependencies {/a\    implementation "androidx.compose.animation:animation:1.7.0"' app/build.gradle
+            echo "" >> app/build.gradle
+            echo "dependencies {" >> app/build.gradle
+            echo "    implementation 'androidx.compose.animation:animation:1.7.0'" >> app/build.gradle
+            echo "}" >> app/build.gradle
           fi
         fi
         
         # اضافه کردن کتابخانه compose.animation به build.gradle.kts (Kotlin DSL)
         if [ -f "app/build.gradle.kts" ]; then
           if ! grep -q "androidx.compose.animation:animation" app/build.gradle.kts; then
-            sed -i '/dependencies {/a\    implementation("androidx.compose.animation:animation:1.7.0")' app/build.gradle.kts
+            echo "" >> app/build.gradle.kts
+            echo "dependencies {" >> app/build.gradle.kts
+            echo "    implementation(\"androidx.compose.animation:animation:1.7.0\")" >> app/build.gradle.kts
+            echo "}" >> app/build.gradle.kts
           fi
         fi
         

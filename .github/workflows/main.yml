@@ -21,9 +21,14 @@ jobs:
 
     - name: Extract and Build
       run: |
-        if [ -f "webtoapp-studio---تبدیل-سایت-به-اپلیکیشن-نیتیو (1).zip" ]; then
-          unzip webtoapp-studio---تبدیل-سایت-به-اپلیکیشن-نیتیو (1).zip -d build_temp
+        ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" -type f | head -n 1)
+        
+        if [ -n "$ZIP_FILE" ]; then
+          echo "فایل zip پیدا شد: $ZIP_FILE"
+          unzip "$ZIP_FILE" -d build_temp
           cd build_temp
+        else
+          echo "هیچ فایل zip پیدا نشد! از سورس مستقیم استفاده می‌کنم."
         fi
         
         PROJECT_DIR=$(find . -name "settings.gradle*" -type f | head -n 1 | xargs dirname)

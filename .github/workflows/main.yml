@@ -52,6 +52,10 @@ jobs:
         sed -i 's/signingConfig signingConfigs.release//g' app/build.gradle || true
         sed -i 's/signingConfig = signingConfigs.getByName("release")//g' app/build.gradle.kts || true
         
+        # این خط جدید: اگه Adivery پیدا نشد، بیخیالش شو
+        sed -i '/com.adivery/d' app/build.gradle || true
+        sed -i '/com.adivery/d' app/build.gradle.kts || true
+        
         ./gradlew assembleRelease
 
     - name: Find and Upload APK

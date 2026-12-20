@@ -56,37 +56,6 @@ jobs:
         sed -i '/com.adivery/d' app/build.gradle || true
         sed -i '/com.adivery/d' app/build.gradle.kts || true
         
-        # اضافه کردن کتابخانه compose.animation به build.gradle (Groovy)
-        if [ -f "app/build.gradle" ]; then
-          if ! grep -q "androidx.compose.animation:animation" app/build.gradle; then
-            echo "" >> app/build.gradle
-            echo "dependencies {" >> app/build.gradle
-            echo "    implementation 'androidx.compose.animation:animation:1.7.0'" >> app/build.gradle
-            echo "}" >> app/build.gradle
-          fi
-        fi
-        
-        # اضافه کردن کتابخانه compose.animation به build.gradle.kts (Kotlin DSL)
-        if [ -f "app/build.gradle.kts" ]; then
-          if ! grep -q "androidx.compose.animation:animation" app/build.gradle.kts; then
-            echo "" >> app/build.gradle.kts
-            echo "dependencies {" >> app/build.gradle.kts
-            echo "    implementation(\"androidx.compose.animation:animation:1.7.0\")" >> app/build.gradle.kts
-            echo "}" >> app/build.gradle.kts
-          fi
-        fi
-        
-        # کامنت کردن خطوط RepeatMode و FastOutSlowInEasing در HomeScreen.kt
-        HOME_SCREEN=$(find . -name "HomeScreen.kt" -type f | head -n 1)
-        if [ -n "$HOME_SCREEN" ]; then
-          echo "HomeScreen found: $HOME_SCREEN"
-          # کامنت کردن خطوطی که RepeatMode و FastOutSlowInEasing دارن
-          sed -i 's/RepeatMode/\/\/ RepeatMode/g' "$HOME_SCREEN"
-          sed -i 's/FastOutSlowInEasing/\/\/ FastOutSlowInEasing/g' "$HOME_SCREEN"
-        else
-          echo "HomeScreen.kt not found!"
-        fi
-        
         ./gradlew assembleRelease
 
     - name: Find and Upload APK

@@ -48,13 +48,31 @@ jobs:
         
         chmod +x gradlew
         
-        # این خط جادوییه: بهش میگیم بیخیال کلید گوگل بشه و بدون امضا بیلد کنه
+        # بیخیال کلید امضا
         sed -i 's/signingConfig signingConfigs.release//g' app/build.gradle || true
         sed -i 's/signingConfig = signingConfigs.getByName("release")//g' app/build.gradle.kts || true
         
-        # این خط جدید: اگه Adivery پیدا نشد، بیخیالش شو
+        # حذف خطوط Adivery از build.gradle
         sed -i '/com.adivery/d' app/build.gradle || true
         sed -i '/com.adivery/d' app/build.gradle.kts || true
+        
+        # حذف کامل فایل AdiveryRewardedHelper.kt (چون فقط برای Adivery بود)
+        find . -name "AdiveryRewardedHelper.kt" -type f -delete
+        
+        # کامنت کردن خطوط مربوط به Adivery در NetLandApplication.kt
+        APP_FILE=$(find . -name "NetLandApplication.kt" -type f | head -n 1)
+        if [ -n "$APP_FILE" ]; then
+          echo "NetLandApplication found: $APP_FILE"
+          # کامنت کردن خطوطی که adivery یا Adivery دارن
+          sed -i '/adivery/I s/^/\/\//' "$APP_FILE"
+          sed -i '/Adivery/I s/^/\/\//' "$APP_FILE"
+        fi
+        
+        # کامنت کردن هر خط دیگه‌ای که به Adivery اشاره داره (توی کل پروژه)
+        grep -rl --include="*.kt" --include="*.java" -i "adivery" . 2>/dev/null | while read file; do
+          echo "Commenting Adivery in: $file"
+          sed -i '/adivery/I s/^/\/\//' "$file"
+        done
         
         ./gradlew assembleRelease
 

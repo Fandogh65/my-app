@@ -58,6 +58,7 @@ jobs:
         
         # حذف کامل فایل‌های مربوط به Adivery و Ads
         find . -name "AdiveryRewardedHelper.kt" -type f -delete
+        find . -name "AdiveryJavaExample.java" -type f -delete
         find . -name "AdsScreen.kt" -type f -delete
         
         # کامنت کردن خطوطی که به Adivery اشاره دارن تو کل پروژه

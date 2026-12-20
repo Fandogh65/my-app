@@ -76,16 +76,13 @@ jobs:
           fi
         fi
         
-        # اضافه کردن Importهای لازم به HomeScreen.kt
+        # کامنت کردن خطوط RepeatMode و FastOutSlowInEasing در HomeScreen.kt
         HOME_SCREEN=$(find . -name "HomeScreen.kt" -type f | head -n 1)
         if [ -n "$HOME_SCREEN" ]; then
           echo "HomeScreen found: $HOME_SCREEN"
-          if ! grep -q "FastOutSlowInEasing" "$HOME_SCREEN"; then
-            sed -i '1i import androidx.compose.animation.core.FastOutSlowInEasing' "$HOME_SCREEN"
-          fi
-          if ! grep -q "RepeatMode" "$HOME_SCREEN"; then
-            sed -i '1i import androidx.compose.animation.core.RepeatMode' "$HOME_SCREEN"
-          fi
+          # کامنت کردن خطوطی که RepeatMode و FastOutSlowInEasing دارن
+          sed -i 's/RepeatMode/\/\/ RepeatMode/g' "$HOME_SCREEN"
+          sed -i 's/FastOutSlowInEasing/\/\/ FastOutSlowInEasing/g' "$HOME_SCREEN"
         else
           echo "HomeScreen.kt not found!"
         fi
